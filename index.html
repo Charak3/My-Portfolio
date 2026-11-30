@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charak Madhav Karle | Data Analytics, Operations & AI Portfolio</title>
+    
+    <!-- Google Fonts: Inter & Space Grotesk & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            950: '#030712',
+                            900: '#0a0f1d',
+                            800: '#111827',
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                            emerald: '#10b981'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'scanline': 'scanline 8s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(1000%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Glassmorphism & Futuristic Styling */
+        body {
+            background-color: #030712;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card {
+            background: rgba(17, 24, 39, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(6, 182, 212, 0.5);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px -10px rgba(6, 182, 212, 0.25);
+        }
+
+        .hologram-grid {
+            background-image: 
+                linear-gradient(to right, rgba(6, 182, 212, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        /* Range input styling for video scrubber */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 0 10px #06b6d4;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- 3D Interactive Canvas Background -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Subtle Ambient Gradient Overlay -->
+    <div class="fixed inset-0 bg-gradient-to-b from-transparent via-cyber-950/30 to-cyber-950/90 pointer-events-none z-0"></div>
+
+    <!-- Navigation Header -->
+    <header class="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-4 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto glass-panel rounded-2xl px-6 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-display font-bold text-white shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition-transform">
+                    CK
+                </div>
+                <div>
+                    <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white block leading-none">Charak M. Karle</span>
+                    <span class="text-[11px] font-mono text-cyan-400 tracking-wider uppercase">MNNIT Allahabad</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#intro-showcase" class="hover:text-cyan-400 transition-colors">Intro Video</a>
+                <a href="#about" class="hover:text-cyan-400 transition-colors">About & Stack</a>
+                <a href="#projects" class="hover:text-cyan-400 transition-colors">Projects</a>
+                <a href="#experience" class="hover:text-cyan-400 transition-colors">Achievements</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3">
+                <button onclick="openContactModal()" class="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-sm font-medium transition-all flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Connect</span>
+                </button>
+                <!-- Mobile Menu Toggle -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl text-slate-300 hover:bg-white/10">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto mt-2 glass-panel rounded-2xl p-4 flex-col gap-3 text-sm font-medium text-slate-300">
+            <a href="#intro-showcase" class="p-2 rounded-lg hover:bg-white/5 hover:text-cyan-400">Intro Video</a>
+            <a href="#about" class="p-2 rounded-lg hover:bg-white/5 hover:text-cyan-400">About & Tech Stack</a>
+            <a href="#projects" class="p-2 rounded-lg hover:bg-white/5 hover:text-cyan-400">Featured Projects</a>
+            <a href="#experience" class="p-2 rounded-lg hover:bg-white/5 hover:text-cyan-400">Achievements & Experience</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 pt-28 sm:pt-32 pb-20 px-4 sm:px-8 max-w-7xl mx-auto space-y-28 sm:space-y-36">
+
+        <!-- HERO & INTERACTIVE INTRO VIDEO SHOWCASE -->
+        <section id="intro-showcase" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center min-h-[78vh]">
+            
+            <!-- Left Column: Identity & Value Proposition -->
+            <div class="lg:col-span-5 space-y-6 text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    <span>AVAILABLE FOR ANALYTICS & AI ROLES</span>
+                </div>
+
+                <h1 class="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-white leading-[1.12]">
+                    Hi, I'm <br>
+                    <span class="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+                        Charak Madhav Karle
+                    </span>
+                </h1>
+
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                    B.Tech. in <strong class="text-white font-semibold">Production & Industrial Engineering</strong> at <span class="text-cyan-300">MNNIT Allahabad</span>. I bridge industrial operations and supply chain strategy with <strong class="text-white font-semibold">Data Analytics</strong> and <strong class="text-white font-semibold">AI/RAG Systems</strong>.
+                </p>
+
+                <!-- Quick Stats Row -->
+                <div class="grid grid-cols-3 gap-3 pt-2">
+                    <div class="glass-panel rounded-xl p-3 border-l-2 border-l-cyan-400">
+                        <div class="font-display font-bold text-xl text-white">5★ SQL</div>
+                        <div class="text-xs text-slate-400">HackerRank Gold</div>
+                    </div>
+                    <div class="glass-panel rounded-xl p-3 border-l-2 border-l-purple-400">
+                        <div class="font-display font-bold text-xl text-white">IIT BHU</div>
+                        <div class="text-xs text-slate-400">Strat-Impact Finalist</div>
+                    </div>
+                    <div class="glass-panel rounded-xl p-3 border-l-2 border-l-emerald-400">
+                        <div class="font-display font-bold text-xl text-white">RAG & BI</div>
+                        <div class="text-xs text-slate-400">End-to-End Pipelines</div>
+                    </div>
+                </div>
+
+                <!-- CTA Buttons -->
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="#projects" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2">
+                        <span>Explore Projects</span>
+                        <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Column: 3D-Framed Interactive Intro Video Showcase -->
+            <div class="lg:col-span-7">
+                <div id="video-dropzone" class="relative glass-panel rounded-3xl p-3 sm:p-4 border border-cyan-500/30 shadow-2xl shadow-cyan-950/50 transition-all duration-300 group">
+                    
+                    <!-- Top Holographic Header Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-2 bg-slate-950/60 rounded-2xl border border-white/5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                            </div>
+                            <span id="player-mode-badge" class="text-xs font-mono text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                                <span>Charak's Intro Video</span>
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- Video Viewport Container (16:9 Aspect Ratio) -->
+                    <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-slate-950 border border-cyan-500/20 hologram-grid flex flex-col justify-between">
+                        
+                        <!-- Put your intro video in this folder as intro.mp4. -->
+                        <video id="user-intro-video" src="./intro.mp4" class="w-full h-full object-contain bg-slate-950 z-10" playsinline autoplay muted preload="auto"></video>
+                        <audio id="intro-audio" src="./intro-audio.wav" preload="auto"></audio>
+                        <button id="enable-video-sound" type="button" onclick="enableVideoSound()" class="absolute right-4 top-4 z-30 mx-0 flex w-fit items-center gap-2 rounded-xl border border-cyan-300/50 bg-slate-950/90 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-950/40 backdrop-blur transition-colors hover:bg-slate-900">
+                            <i data-lucide="volume-2" class="h-5 w-5 text-cyan-300"></i>
+                            <span>PLAY INTRO WITH SOUND</span>
+                        </button>
+
+                        <!-- SIMULATED HOLOGRAPHIC INTRO PLAYER (Fallback / Toggleable) -->
+                        <div id="holo-simulator" class="hidden relative w-full h-full flex-col items-center justify-center p-6 text-center z-10 overflow-hidden">
+                            <!-- Animated Scanline -->
+                            <div class="absolute inset-x-0 h-12 bg-gradient-to-b from-transparent via-cyan-400/10 to-transparent animate-scanline pointer-events-none"></div>
+                            
+                            <!-- Holographic Avatar Core -->
+                            <div class="relative mb-3 sm:mb-4">
+                                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-cyan-500/20 to-purple-500/20 border-2 border-cyan-400/60 flex items-center justify-center shadow-[0_0_35px_rgba(6,182,212,0.35)] animate-float">
+                                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-900/90 flex flex-col items-center justify-center border border-cyan-300/30">
+                                        <span class="font-display font-bold text-xl sm:text-2xl text-cyan-300 tracking-wider">CMK</span>
+                                        <span class="text-[9px] font-mono text-emerald-400 uppercase">LIVE PITCH</span>
+                                    </div>
+                                </div>
+                                <!-- Orbiting Ring -->
+                                <div class="absolute -inset-2 rounded-full border border-dashed border-cyan-400/40 animate-spin" style="animation-duration: 14s;"></div>
+                            </div>
+
+                            <!-- Live Audio Waveform Canvas -->
+                            <canvas id="waveform-canvas" class="w-full max-w-md h-12 sm:h-16 my-1"></canvas>
+
+                            <!-- Drag & Drop Hint Pill -->
+                            <p class="text-[11px] font-mono text-slate-400 mt-1">
+                                Drag & drop your intro video file anywhere on this frame to preview it live
+                            </p>
+                        </div>
+
+                        <!-- Synchronized Intro Script Caption Overlay -->
+                        <div id="caption-overlay" class="absolute bottom-14 inset-x-4 sm:inset-x-8 z-20 pointer-events-none flex justify-center">
+                            <div class="bg-slate-950/85 backdrop-blur-md border border-cyan-500/30 px-4 py-2.5 rounded-xl max-w-xl text-center shadow-lg">
+                                <p id="caption-text" class="text-xs sm:text-sm font-medium text-cyan-100 leading-snug">
+                                    "Welcome to my portfolio. Here I showcase my latest work and projects from interactive 3D web applications to immersive digital experiences."
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Custom Media Controls Bar -->
+                        <div class="relative z-20 bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent px-4 py-3 flex items-center gap-3">
+                            <button id="play-pause-btn" type="button" onclick="togglePlayPause()" class="w-9 h-9 shrink-0 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center transition-transform active:scale-95 shadow-md shadow-cyan-500/30" aria-label="Pause intro" title="Pause intro">
+                                <i id="play-icon" data-lucide="pause" class="w-4 h-4 fill-current"></i>
+                            </button>
+                            <!-- Progress Scrubber -->
+                            <div class="flex-1 flex items-center gap-2.5">
+                                <span id="current-time" class="text-[11px] font-mono text-slate-300 w-9 text-right">0:00</span>
+                                <input type="range" id="video-scrubber" min="0" max="100" value="0" class="flex-1" oninput="seekMedia(this.value)">
+                                <span id="total-time" class="text-[11px] font-mono text-slate-400 w-9">0:24</span>
+                            </div>
+
+                            <!-- Captions Toggle & Mute -->
+                            <button id="cc-toggle-btn" onclick="toggleCaptions()" class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 transition-colors" title="Toggle Intro Captions">
+                                <i data-lucide="subtitles" class="w-4 h-4"></i>
+                            </button>
+                            <button id="mute-btn" onclick="toggleMute()" class="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 hover:bg-white/10 text-slate-300 transition-colors text-[10px] font-mono whitespace-nowrap" title="Turn sound on" aria-label="Turn sound on">
+                                <i id="mute-icon" data-lucide="volume-x" class="w-4 h-4"></i>
+                                <span id="mute-label">TURN SOUND ON</span>
+                            </button>
+                        </div>
+
+                        <!-- Drag Over Highlight Overlay -->
+                        <div id="drag-overlay" class="hidden absolute inset-0 z-30 bg-cyan-950/90 backdrop-blur-sm border-2 border-dashed border-cyan-400 flex flex-col items-center justify-center text-center p-6">
+                            <i data-lucide="film" class="w-12 h-12 text-cyan-400 mb-3 animate-bounce"></i>
+                            <p class="font-display font-bold text-lg text-white">Drop Your Intro Video Here</p>
+                            <p class="text-xs text-cyan-300 mt-1">Supports MP4, WebM, MOV (Local Instant Preview)</p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Script Chapters Footer -->
+                    <div class="mt-3 grid grid-cols-2 gap-2">
+                        <button onclick="jumpToChapter(0)" class="text-left p-2.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/10 border border-white/5 hover:border-cyan-500/30 transition-all">
+                            <div class="text-[10px] font-mono text-cyan-400">00:00 • PORTFOLIO</div>
+                            <div class="text-xs font-medium text-slate-200 truncate">Work & projects</div>
+                        </button>
+                        <button onclick="jumpToChapter(8)" class="text-left p-2.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/10 border border-white/5 hover:border-cyan-500/30 transition-all">
+                            <div class="text-[10px] font-mono text-purple-400">00:08 • LET’S BUILD</div>
+                            <div class="text-xs font-medium text-slate-200 truncate">Something amazing</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: ABOUT & CORE TECH STACK -->
+        <section id="about" class="space-y-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono text-cyan-400 uppercase tracking-widest">01 // FOUNDATION & CAPABILITIES</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">About & Core Tech Stack</h2>
+                </div>
+                <p class="text-slate-400 text-sm max-w-md">
+                    Combining industrial systems optimization with modern data engineering and Retrieval-Augmented Generation (RAG).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Bio Card -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white">Engineering Meets Intelligence</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            As a B.Tech. student in <span class="text-white font-medium">Production and Industrial Engineering at MNNIT Allahabad</span>, I specialize in dissecting complex operational bottlenecks and solving them with quantitative rigor.
+                        </p>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Whether forecasting retail demand, modeling multi-echelon inventory, or deploying LLM-powered RAG pipelines, my focus is measurable efficiency and business impact.
+                        </p>
+                    </div>
+
+                    <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span>MNNIT ALLAHABAD</span>
+                        <span class="text-cyan-400">PROD & INDUSTRIAL ENG.</span>
+                    </div>
+                </div>
+
+                <!-- Tech Stack Matrix -->
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Pillar 1: Data & Programming -->
+                    <div class="glass-card rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 rounded-xl bg-blue-500/15 text-blue-400">
+                                <i data-lucide="code-2" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-display font-bold text-white">Data & Programming</h4>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-mono">Python</span>
+                            <span class="px-3 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-mono">SQL (5★ Gold)</span>
+                            <span class="px-3 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-mono">Pandas & NumPy</span>
+                            <span class="px-3 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-mono">Scikit-Learn</span>
+                            <span class="px-3 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-mono">Statistical Modeling</span>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 2: BI & Visualization -->
+                    <div class="glass-card rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 rounded-xl bg-amber-500/15 text-amber-400">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-display font-bold text-white">BI & Storytelling</h4>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono">Power BI</span>
+                            <span class="px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono">DAX & Power Query</span>
+                            <span class="px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono">Advanced Excel</span>
+                            <span class="px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono">KPI Dashboards</span>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 3: Operations & Supply Chain -->
+                    <div class="glass-card rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400">
+                                <i data-lucide="network" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-display font-bold text-white">Operations & SCM</h4>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-mono">Six Sigma / DMAIC</span>
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-mono">Inventory Optimization</span>
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-mono">Demand Forecasting</span>
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-mono">Lean Manufacturing</span>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 4: AI & RAG Engineering -->
+                    <div class="glass-card rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 rounded-xl bg-purple-500/15 text-purple-400">
+                                <i data-lucide="bot" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-display font-bold text-white">AI & RAG Engineering</h4>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-mono">RAG Pipelines</span>
+                            <span class="px-3 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-mono">LangChain</span>
+                            <span class="px-3 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-mono">Vector Databases</span>
+                            <span class="px-3 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-mono">WhatsApp API Bots</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: FEATURED PROJECTS -->
+        <section id="projects" class="space-y-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono text-cyan-400 uppercase tracking-widest">02 // APPLIED ENGINEERING & ANALYTICS</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Featured Projects</h2>
+                </div>
+                <div class="flex flex-wrap gap-2" id="project-filters">
+                    <button onclick="filterProjects('all')" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">All</button>
+                    <button onclick="filterProjects('ops')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-slate-400 border border-white/10 hover:text-white">Operations & SCM</button>
+                    <button onclick="filterProjects('analytics')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-slate-400 border border-white/10 hover:text-white">Data Analytics</button>
+                    <button onclick="filterProjects('ai')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-mono bg-white/5 text-slate-400 border border-white/10 hover:text-white">AI / RAG</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="projects-grid">
+                
+                <!-- Project 1 -->
+                <article data-category="ops analytics" class="project-card glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-mono">SUPPLY CHAIN & OPS</span>
+                            <i data-lucide="boxes" class="w-5 h-5 text-emerald-400"></i>
+                        </div>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">
+                            Supply Chain & Inventory Optimization Model
+                        </h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Engineered an analytical inventory optimization framework incorporating ABC-XYZ classification, EOQ modeling, and dynamic safety-stock calculations to minimize holding costs while preventing stockouts across variable lead times.
+                        </p>
+                    </div>
+                    <div class="space-y-4 pt-4 border-t border-white/10">
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">Python</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">Linear Programming</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">EOQ / Safety Stock</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">Power BI</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 2 -->
+                <article data-category="ops" class="project-card glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-mono">INDUSTRIAL FEASIBILITY & IOT</span>
+                            <i data-lucide="flame" class="w-5 h-5 text-cyan-400"></i>
+                        </div>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">
+                            IoT-Enabled Hydrogen Retrofit Feasibility Analysis
+                        </h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Conducted techno-economic and operational feasibility modeling for retrofitting legacy combustion systems with hydrogen fuel injection monitored via real-time IoT telemetry for thermal efficiency and emissions compliance.
+                        </p>
+                    </div>
+                    <div class="space-y-4 pt-4 border-t border-white/10">
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">DMAIC Framework</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">IoT Telemetry</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">ROI & Cost Modeling</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">Process Simulation</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 3 -->
+                <article data-category="analytics ops" class="project-card glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 text-xs font-mono">RETAIL ANALYTICS & ML</span>
+                            <i data-lucide="trending-up" class="w-5 h-5 text-blue-400"></i>
+                        </div>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">
+                            Customer Shopping Behavior & Demand Forecasting
+                        </h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Built an end-to-end customer segmentation (RFM) and time-series demand forecasting pipeline using SQL and Python, paired with interactive Power BI executive dashboards to uncover seasonal purchasing drivers.
+                        </p>
+                    </div>
+                    <div class="space-y-4 pt-4 border-t border-white/10">
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">SQL</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">Python (Time-Series)</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">RFM Clustering</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">Power BI DAX</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 4 -->
+                <article data-category="ai" class="project-card glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 text-xs font-mono">GENERATIVE AI & RAG</span>
+                            <i data-lucide="message-square-code" class="w-5 h-5 text-purple-400"></i>
+                        </div>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">
+                            AI WhatsApp RAG Assistant
+                        </h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Architected a conversational Retrieval-Augmented Generation (RAG) assistant integrated directly with WhatsApp, enabling instant semantic search and context-grounded Q&A over custom technical documents and SOPs.
+                        </p>
+                    </div>
+                    <div class="space-y-4 pt-4 border-t border-white/10">
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">LangChain</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">Vector Embeddings</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">LLM Orchestration</span>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded bg-white/5 text-slate-300">WhatsApp Webhook</span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: ACHIEVEMENTS & EXPERIENCE -->
+        <section id="experience" class="space-y-10">
+            <div>
+                <span class="text-xs font-mono text-cyan-400 uppercase tracking-widest">03 // RECOGNITION & LEADERSHIP</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Achievements & Experience</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Item 1: HackerRank 5-Star SQL -->
+                <div class="glass-card rounded-3xl p-6 sm:p-7 relative overflow-hidden group">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-amber-500/10 blur-xl group-hover:bg-amber-500/20 transition-all"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-xs font-mono text-amber-400 mb-1">COMPETITIVE DATA QUERYING</div>
+                    <h3 class="font-display text-xl font-bold text-white mb-2">HackerRank 5-Star SQL Gold Badge</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Achieved top-tier 5-Star Gold proficiency in SQL, demonstrating mastery in complex joins, window functions, CTEs, query optimization, and relational data modeling.
+                    </p>
+                </div>
+
+                <!-- Item 2: IIT BHU Strat-Impact Finalist -->
+                <div class="glass-card rounded-3xl p-6 sm:p-7 relative overflow-hidden group">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-cyan-500/10 blur-xl group-hover:bg-cyan-500/20 transition-all"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-5">
+                        <i data-lucide="trophy" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-xs font-mono text-cyan-400 mb-1">NATIONAL STRATEGY CASE</div>
+                    <h3 class="font-display text-xl font-bold text-white mb-2">IIT BHU Strat-Impact Finalist</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Selected among top national finalists at IIT (BHU) Varanasi for formulating a data-backed operational turnaround and market expansion strategy under strict business constraints.
+                    </p>
+                </div>
+
+                <!-- Item 3: Academic Tutor at TutorBin -->
+                <div class="glass-card rounded-3xl p-6 sm:p-7 relative overflow-hidden group">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-purple-500/10 blur-xl group-hover:bg-purple-500/20 transition-all"></div>
+                    <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-5">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-xs font-mono text-purple-400 mb-1">SUBJECT MATTER EXPERT</div>
+                    <h3 class="font-display text-xl font-bold text-white mb-2">Academic Tutor at TutorBin</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Mentored global undergraduate students in Industrial Engineering, Operations Research, Statistics, and Python programming with structured, step-by-step analytical solutions.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: FOOTER & DIRECT CONNECT -->
+        <footer class="glass-panel rounded-3xl p-8 sm:p-10 border border-cyan-500/20">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                <div class="space-y-2 max-w-lg">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Let's Build Intelligent Systems Together</h2>
+                    <p class="text-slate-400 text-sm">
+                        Open to opportunities in Data Analytics, Supply Chain & Operations Consulting, Business Intelligence, and AI/RAG Engineering.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openContactModal()" class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-all flex items-center gap-2 shadow-lg shadow-cyan-500/25">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>Get In Touch</span>
+                    </button>
+                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl glass-card text-slate-300 hover:text-cyan-400" aria-label="LinkedIn">
+                        <i data-lucide="linkedin" class="w-5 h-5"></i>
+                    </a>
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl glass-card text-slate-300 hover:text-cyan-400" aria-label="GitHub">
+                        <i data-lucide="github" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+                <span>© 2026 CHARAK MADHAV KARLE • MNNIT ALLAHABAD</span>
+                <span>INTERACTIVE 3D WEBGL PORTFOLIO</span>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- CONTACT MODAL -->
+    <div id="contact-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-8 border border-cyan-500/30 relative space-y-6">
+            <button onclick="closeContactModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div>
+                <span class="text-xs font-mono text-cyan-400 uppercase">DIRECT MESSAGE</span>
+                <h3 class="font-display text-2xl font-bold text-white mt-1">Connect with Charak</h3>
+                <p class="text-xs text-slate-400 mt-1">MNNIT Allahabad • Production & Industrial Engineering</p>
+            </div>
+
+            <!-- Quick Copy Email Box -->
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-white/10 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                    <i data-lucide="at-sign" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                    <span id="email-text" class="text-xs sm:text-sm font-mono text-slate-200 truncate">charak.karle@mnnit.ac.in</span>
+                </div>
+                <button onclick="copyEmail()" id="copy-btn" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-medium shrink-0 transition-colors">
+                    Copy
+                </button>
+            </div>
+
+            <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1.5">YOUR NAME</label>
+                    <input type="text" required placeholder="Recruiter / Collaborator Name" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1.5">MESSAGE</label>
+                    <textarea rows="3" required placeholder="Hi Charak, I watched your intro pitch and would love to discuss..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 transition-all">
+                    Send Message
+                </button>
+            </form>
+
+            <!-- Toast Notification inside modal -->
+            <div id="modal-toast" class="hidden p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs text-center font-medium">
+                Message queued! Thank you for reaching out.
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS: THREE.JS 3D SCENE & INTERACTIVE VIDEO PLAYER -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('flex');
+        });
+
+        /* ==========================================================================
+           1. THREE.JS FUTURISTIC 3D BACKGROUND SCENE
+           ========================================================================== */
+        let scene, camera, renderer, particles, polyGroup;
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+
+        function initThreeScene() {
+            const canvas = document.getElementById('three-canvas');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x030712, 0.035);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 26;
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Group for floating wireframe polyhedra
+            polyGroup = new THREE.Group();
+            scene.add(polyGroup);
+
+            // Central Geometric Core (Icosahedron Wireframe)
+            const icoGeo = new THREE.IcosahedronGeometry(7.5, 1);
+            const icoMat = new THREE.MeshBasicMaterial({
+                color: 0x06b6d4,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.14
+            });
+            const icosahedron = new THREE.Mesh(icoGeo, icoMat);
+            icosahedron.position.set(7, 1, -4);
+            polyGroup.add(icosahedron);
+
+            // Secondary Octahedron Node
+            const octGeo = new THREE.OctahedronGeometry(4.2, 0);
+            const octMat = new THREE.MeshBasicMaterial({
+                color: 0x8b5cf6,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.18
+            });
+            const octahedron = new THREE.Mesh(octGeo, octMat);
+            octahedron.position.set(-10, -4, -6);
+            polyGroup.add(octahedron);
+
+            // Torus Knot representing Supply Chain / Optimization Loops
+            const torusGeo = new THREE.TorusKnotGeometry(3.2, 0.6, 64, 8);
+            const torusMat = new THREE.MeshBasicMaterial({
+                color: 0x3b82f6,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.11
+            });
+            const torusKnot = new THREE.Mesh(torusGeo, torusMat);
+            torusKnot.position.set(-8, 7, -10);
+            polyGroup.add(torusKnot);
+
+            // Interactive Particle Network
+            const particleCount = 650;
+            const particleGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+
+            const colorCyan = new THREE.Color(0x06b6d4);
+            const colorBlue = new THREE.Color(0x3b82f6);
+            const colorPurple = new THREE.Color(0x8b5cf6);
+
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 65;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 45;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
+
+                const chosenColor = i % 3 === 0 ? colorCyan : (i % 3 === 1 ? colorBlue : colorPurple);
+                colors[i * 3] = chosenColor.r;
+                colors[i * 3 + 1] = chosenColor.g;
+                colors[i * 3 + 2] = chosenColor.b;
+            }
+
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const particleMat = new THREE.PointsMaterial({
+                size: 0.18,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.75
+            });
+
+            particles = new THREE.Points(particleGeo, particleMat);
+            scene.add(particles);
+
+            // Mouse & Touch Parallax Listeners
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    mouseX = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+                    mouseY = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+                }
+            }, { passive: true });
+
+            // Window Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function animateThree() {
+            requestAnimationFrame(animateThree);
+
+            const time = Date.now() * 0.0005;
+
+            // Smooth mouse parallax interpolation
+            targetX += (mouseX * 3.5 - targetX) * 0.04;
+            targetY += (mouseY * 2.5 - targetY) * 0.04;
+
+            camera.position.x = targetX;
+            camera.position.y = targetY;
+            camera.lookAt(scene.position);
+
+            // Rotate polyhedra
+            if (polyGroup && polyGroup.children.length >= 3) {
+                polyGroup.children[0].rotation.x = time * 0.35;
+                polyGroup.children[0].rotation.y = time * 0.5;
+
+                polyGroup.children[1].rotation.x = -time * 0.4;
+                polyGroup.children[1].rotation.z = time * 0.3;
+
+                polyGroup.children[2].rotation.y = time * 0.25;
+                polyGroup.children[2].rotation.z = -time * 0.2;
+            }
+
+            if (particles) {
+                particles.rotation.y = time * 0.08;
+                particles.rotation.x = Math.sin(time * 0.3) * 0.05;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        /* ==========================================================================
+           2. INTRO VIDEO SHOWCASE (GENERATED DEFAULT + LOCAL UPLOAD + HOLO-SIM)
+           ========================================================================== */
+        let isRealVideoMode = true;
+        let isPlaying = false;
+        let simDuration = 24; // 24 seconds intro script
+        let simCurrentTime = 0;
+        let simInterval = null;
+        let captionsEnabled = true;
+        let hasEnabledSound = false;
+
+        const introScript = [
+            { start: 0, end: 8, text: "Welcome to my portfolio. Here I showcase my latest work and projects from interactive 3D web applications to immersive digital experiences." },
+            { start: 8, end: 10.1, text: "Let's build something amazing together." }
+        ];
+
+        const userVideo = document.getElementById('user-intro-video');
+        const userAudio = document.getElementById('intro-audio');
+        const holoSim = document.getElementById('holo-simulator');
+        const playIcon = document.getElementById('play-icon');
+        const scrubber = document.getElementById('video-scrubber');
+        const currentTimeEl = document.getElementById('current-time');
+        const totalTimeEl = document.getElementById('total-time');
+        const captionTextEl = document.getElementById('caption-text');
+        const captionOverlay = document.getElementById('caption-overlay');
+        const modeBadge = document.getElementById('player-mode-badge');
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return "0:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function updatePlayButtonIcon() {
+            if (playIcon) {
+                const action = isPlaying ? 'Pause' : 'Play';
+                playIcon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+                const playPauseButton = document.getElementById('play-pause-btn');
+                playPauseButton.setAttribute('aria-label', `${action} intro`);
+                playPauseButton.title = `${action} intro`;
+                lucide.createIcons();
+            }
+        }
+
+        function updateCaptions(timeSec) {
+            if (!captionsEnabled) return;
+            const activeLine = introScript.find(line => timeSec >= line.start && timeSec < line.end) || introScript[0];
+            captionTextEl.textContent = `"${activeLine.text}"`;
+        }
+
+        function togglePlayPause() {
+            if (isRealVideoMode && userVideo.src) {
+                if (userVideo.paused) {
+                    if (userVideo.ended) {
+                        userVideo.currentTime = 0;
+                        if (hasEnabledSound) userAudio.currentTime = 0;
+                    }
+                    const playback = [userVideo.play()];
+                    if (hasEnabledSound) {
+                        userAudio.currentTime = userVideo.currentTime;
+                        playback.push(userAudio.play());
+                    }
+                    Promise.all(playback).catch((err) => {
+                        console.warn("Playback failed:", err);
+                    });
+                } else {
+                    userVideo.pause();
+                    userAudio.pause();
+                    isPlaying = false;
+                    updatePlayButtonIcon();
+                }
+            } else {
+                // Toggle Holographic Simulator
+                isPlaying = !isPlaying;
+                updatePlayButtonIcon();
+                if (isPlaying) {
+                    simInterval = setInterval(() => {
+                        simCurrentTime += 0.1;
+                        if (simCurrentTime >= simDuration) {
+                            simCurrentTime = 0;
+                            isPlaying = false;
+                            clearInterval(simInterval);
+                            updatePlayButtonIcon();
+                        }
+                        scrubber.value = (simCurrentTime / simDuration) * 100;
+                        currentTimeEl.textContent = formatTime(simCurrentTime);
+                        updateCaptions(simCurrentTime);
+                    }, 100);
+                } else {
+                    clearInterval(simInterval);
+                }
+            }
+        }
+
+        function seekMedia(val) {
+            const pct = val / 100;
+            if (isRealVideoMode && userVideo.duration) {
+                userVideo.currentTime = pct * userVideo.duration;
+            } else {
+                simCurrentTime = pct * simDuration;
+                currentTimeEl.textContent = formatTime(simCurrentTime);
+                updateCaptions(simCurrentTime);
+            }
+        }
+
+        function jumpToChapter(seconds) {
+            if (isRealVideoMode && userVideo.duration) {
+                userVideo.currentTime = Math.min(seconds, userVideo.duration);
+                if (userVideo.paused) togglePlayPause();
+            } else {
+                simCurrentTime = seconds;
+                scrubber.value = (simCurrentTime / simDuration) * 100;
+                currentTimeEl.textContent = formatTime(simCurrentTime);
+                updateCaptions(simCurrentTime);
+                if (!isPlaying) togglePlayPause();
+            }
+        }
+
+        function toggleCaptions() {
+            captionsEnabled = !captionsEnabled;
+            captionOverlay.classList.toggle('hidden', !captionsEnabled);
+            const btn = document.getElementById('cc-toggle-btn');
+            btn.classList.toggle('bg-cyan-500/20', captionsEnabled);
+            btn.classList.toggle('text-cyan-300', captionsEnabled);
+        }
+
+        function toggleMute() {
+            const muteIcon = document.getElementById('mute-icon');
+            const muteButton = document.getElementById('mute-btn');
+            const muteLabel = document.getElementById('mute-label');
+            if (isRealVideoMode) {
+                userAudio.muted = !userAudio.muted;
+                muteIcon.setAttribute('data-lucide', userAudio.muted ? 'volume-x' : 'volume-2');
+                muteLabel.textContent = userAudio.muted ? 'TURN SOUND ON' : 'MUTE';
+                muteButton.title = userAudio.muted ? 'Turn sound on' : 'Mute';
+                muteButton.setAttribute('aria-label', muteButton.title);
+            } else {
+                const isCurrentlyMuted = muteIcon.getAttribute('data-lucide') === 'volume-x';
+                muteIcon.setAttribute('data-lucide', isCurrentlyMuted ? 'volume-2' : 'volume-x');
+                muteLabel.textContent = isCurrentlyMuted ? 'MUTE' : 'TURN SOUND ON';
+                muteButton.title = isCurrentlyMuted ? 'Mute' : 'Turn sound on';
+                muteButton.setAttribute('aria-label', muteButton.title);
+            }
+            lucide.createIcons();
+        }
+
+        function enableVideoSound() {
+            const soundButton = document.getElementById('enable-video-sound');
+            hasEnabledSound = true;
+            userVideo.muted = true;
+            userAudio.muted = false;
+            userAudio.volume = 1;
+            document.getElementById('mute-icon').setAttribute('data-lucide', 'volume-2');
+            document.getElementById('mute-label').textContent = 'MUTE';
+            document.getElementById('mute-btn').title = 'Mute';
+            document.getElementById('mute-btn').setAttribute('aria-label', 'Mute');
+            lucide.createIcons();
+
+            userVideo.currentTime = 0;
+            if (userAudio.readyState > 0) {
+                userAudio.currentTime = 0;
+            }
+            Promise.all([userVideo.play(), userAudio.play()]).then(() => {
+                soundButton.classList.add('hidden');
+            }).catch((error) => {
+                console.warn("Could not play the intro video with sound:", error);
+                hasEnabledSound = false;
+                userAudio.pause();
+                soundButton.querySelector('span').textContent = 'PLAY INTRO WITH SOUND — RETRY';
+                soundButton.classList.remove('hidden');
+            });
+        }
+
+        function attachRealVideoListeners(titleLabel = "Charak's Intro Video") {
+            userVideo.onloadedmetadata = () => {
+                if (userVideo.duration && !isNaN(userVideo.duration)) {
+                    totalTimeEl.textContent = formatTime(userVideo.duration);
+                }
+            };
+
+            userVideo.ontimeupdate = () => {
+                if (userVideo.duration) {
+                    scrubber.value = (userVideo.currentTime / userVideo.duration) * 100;
+                    currentTimeEl.textContent = formatTime(userVideo.currentTime);
+                    updateCaptions(userVideo.currentTime % 24);
+                    if (hasEnabledSound && !userAudio.paused && Math.abs(userAudio.currentTime - userVideo.currentTime) > 0.35) {
+                        userAudio.currentTime = Number.isFinite(userAudio.duration) && userAudio.duration > 0
+                            ? userVideo.currentTime % userAudio.duration
+                            : userVideo.currentTime;
+                    }
+                }
+            };
+
+            userVideo.onplay = () => {
+                isPlaying = true;
+                updatePlayButtonIcon();
+            };
+
+            userVideo.onpause = () => {
+                isPlaying = false;
+                updatePlayButtonIcon();
+            };
+
+            userVideo.onended = () => {
+                userAudio.pause();
+                isPlaying = false;
+                updatePlayButtonIcon();
+            };
+
+            userVideo.onerror = () => {
+                // Gracefully fall back to Holographic Simulator if video stream fails
+                if (isRealVideoMode) {
+                    isRealVideoMode = false;
+                    userVideo.classList.add('hidden');
+                    holoSim.classList.remove('hidden');
+                    holoSim.classList.add('flex');
+                    modeBadge.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Holographic Intro Pitch</span>`;
+                    totalTimeEl.textContent = formatTime(simDuration);
+                    lucide.createIcons();
+                }
+            };
+
+            modeBadge.innerHTML = `<i data-lucide="video" class="w-3.5 h-3.5"></i><span>${titleLabel}</span>`;
+            lucide.createIcons();
+        }
+
+        function loadLocalVideoFile(file) {
+            if (!file || !file.type.startsWith('video/')) return;
+            
+            // Stop simulator if running
+            clearInterval(simInterval);
+            isPlaying = false;
+
+            const videoURL = URL.createObjectURL(file);
+            userVideo.src = videoURL;
+            isRealVideoMode = true;
+
+            holoSim.classList.add('hidden');
+            holoSim.classList.remove('flex');
+            userVideo.classList.remove('hidden');
+            attachRealVideoListeners(file.name.slice(0, 22));
+            userVideo.play().catch(() => {});
+        }
+
+        // Load the local intro.mp4 file; use the simulator if it has not been added yet.
+        attachRealVideoListeners("Charak's Intro Video");
+        userVideo.play().catch((error) => {
+            console.warn("Intro video autoplay was blocked:", error);
+        });
+
+        // Drag and Drop support on Video Showcase Frame
+        const dropzone = document.getElementById('video-dropzone');
+        const dragOverlay = document.getElementById('drag-overlay');
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dragOverlay.classList.remove('hidden');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dragOverlay.classList.add('hidden');
+            });
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            const file = e.dataTransfer.files[0];
+            loadLocalVideoFile(file);
+        });
+
+        /* ==========================================================================
+           3. HOLOGRAPHIC AUDIO WAVEFORM VISUALIZER
+           ========================================================================== */
+        function initWaveform() {
+            const wfCanvas = document.getElementById('waveform-canvas');
+            const ctx = wfCanvas.getContext('2d');
+            let phase = 0;
+
+            function resizeWf() {
+                if (!wfCanvas.offsetWidth || !wfCanvas.offsetHeight) return;
+                wfCanvas.width = wfCanvas.offsetWidth * window.devicePixelRatio;
+                wfCanvas.height = wfCanvas.offsetHeight * window.devicePixelRatio;
+            }
+            resizeWf();
+            window.addEventListener('resize', resizeWf);
+
+            function drawWave() {
+                requestAnimationFrame(drawWave);
+                if (wfCanvas.offsetWidth > 0 && wfCanvas.width === 0) {
+                    resizeWf();
+                }
+                const w = wfCanvas.width;
+                const h = wfCanvas.height;
+                if (!w || !h) return;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const bars = 44;
+                const barWidth = (w / bars) * 0.55;
+                const gap = (w / bars) * 0.45;
+
+                for (let i = 0; i < bars; i++) {
+                    const centerDist = 1 - Math.abs((i - bars / 2) / (bars / 2));
+                    const activity = isPlaying ? (Math.sin(phase + i * 0.45) * 0.5 + 0.5) * 0.85 + 0.15 : 0.18;
+                    const barHeight = Math.max(4, h * 0.8 * centerDist * activity);
+
+                    const x = i * (barWidth + gap) + gap / 2;
+                    const y = (h - barHeight) / 2;
+
+                    const grad = ctx.createLinearGradient(0, y, 0, y + barHeight);
+                    grad.addColorStop(0, '#06b6d4');
+                    grad.addColorStop(1, '#8b5cf6');
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, barWidth, barHeight, 4);
+                    ctx.fill();
+                }
+
+                phase += isPlaying ? 0.16 : 0.02;
+            }
+            drawWave();
+        }
+
+        /* ==========================================================================
+           4. PROJECT FILTERING & CONTACT MODAL INTERACTIONS
+           ========================================================================== */
+        function filterProjects(category) {
+            const cards = document.querySelectorAll('.project-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('active', 'bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+                btn.classList.add('bg-white/5', 'text-slate-400', 'border-white/10');
+            });
+
+            const activeBtn = Array.from(buttons).find(b => b.getAttribute('onclick')?.includes(`'${category}'`));
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+                activeBtn.classList.remove('bg-white/5', 'text-slate-400', 'border-white/10');
+            }
+
+            cards.forEach(card => {
+                const cats = card.getAttribute('data-category') || '';
+                if (category === 'all' || cats.includes(category)) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex');
+                } else {
+                    card.classList.add('hidden');
+                    card.classList.remove('flex');
+                }
+            });
+        }
+
+        function openContactModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.classList.add('hidden');
+        }
+
+        function copyEmail() {
+            const emailText = document.getElementById('email-text').textContent;
+            const copyBtn = document.getElementById('copy-btn');
+            const tempInput = document.createElement('input');
+            tempInput.value = emailText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => {
+                copyBtn.textContent = 'Copy';
+            }, 2000);
+        }
+
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            const toast = document.getElementById('modal-toast');
+            toast.classList.remove('hidden');
+            event.target.reset();
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                closeContactModal();
+            }, 1800);
+        }
+
+        // Start 3D Scene & Waveform Visualizer on Load
+        window.addEventListener('load', () => {
+            initThreeScene();
+            animateThree();
+            initWaveform();
+        });
+    </script>
+</body>
+</html>
